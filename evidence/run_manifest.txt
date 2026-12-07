@@ -1,0 +1,34 @@
+# Campus Wallet Backup and Recovery — Endterm Evidence
+
+RUN_ID: CWFB-RUSLAN-RUN01
+
+File ID: 0052d94a-6321-4579-bdb6-99d3e734993a
+
+Original file: test.txt
+
+Original SHA-256: 44265686c2e5620550bc535cc6801736a85b92c1be566aea87a1ddb276e47ef6
+
+Backup status: VERIFIED
+
+File status: BACKED_UP
+
+Worker ID: worker-1
+
+Backup attempts: 1
+
+Original deletion: SUCCESS
+
+Original absence check: HTTP 404
+
+Restore status: RESTORED
+
+Restored SHA-256: 44265686c2e5620550bc535cc6801736a85b92c1be566aea87a1ddb276e47ef6
+
+SHA-256 verification: PASSED
+
+Integration test:
+`python -m pytest -q tests/test_integration.py::test_upload_backup_loss_and_restore`
+
+Integration test result: 1 passed, 1 warning
+
+Conclusion: File was successfully backed up, verified, restored after simulated original loss, and its integrity was confirmed using SHA-256.
