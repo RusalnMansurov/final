@@ -1,5 +1,10 @@
 .env
-.venv/
 __pycache__/
 .pytest_cache/
 *.pyc
+evidence/*.tmp
+
+lease.txt
+receipt-*.json
+restored-*.txt
+sample.txt
