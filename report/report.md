@@ -1,7 +1,7 @@
 # Campus Wallet — Receipt Backup and Recovery
 ## CSS4004 Distributed and Cloud Computing — Final Project Report
 
-**Student:** Ruslan Mansurov (TODO: student ID)  **RUN_ID:** `CWFB-RUSLAN-RUN01`
+**Student:** Ruslan Mansurov, S23068624  **RUN_ID:** `CWFB-RUSLAN-RUN01`
 **Repository:** https://github.com/RusalnMansurov/final  **Release tag:** `final-release` (commit `TODO-hash`)
 **Endterm tag:** `endterm-pre-defense` (`2e6b995`)  **Instructor:** Kazi Golam Rabbany
 
@@ -146,9 +146,9 @@ below the recommended 8 GB free RAM (see Limitations). YugabyteDB `2026.1.3.2-b1
 
 **Lesson learned.** In an earlier run the lease was shorter than the processing time (`LEASE=5`, `DELAY=10`).
 The lease expired while the worker was still busy, the job was claimed again and again (`attempts = 4`), and the
-logs showed `completion ignored because another worker owns job`. No data was corrupted — the `worker_id`
-condition rejected the stale completions — but work was repeated. The lease must be clearly longer than normal
-job time.
+logs showed `completion ignored because another worker owns job` (`evidence/lease_race_before_fix_worker*.txt`).
+No data was corrupted — the `worker_id` condition rejected the stale completions — but work was repeated. The lease
+must be clearly longer than normal job time.
 
 ### 4.5 One node down under load (B6)
 Load: same sender/receiver, 5 concurrent clients, 150 s, 1.00 transfers; the node was stopped for ~80 s.
@@ -229,7 +229,8 @@ are not comparable across machines or settings.
 
 ## 6. Contributions and AI use
 
-`TODO: individual project — or list who did what.`
+Individual project by Ruslan Mansurov (S23068624): code integration and fixes, cluster setup, all experiments,
+evidence, report and slides. The commit history in the repository records the work from endterm to final release.
 
 AI disclosure: Claude (Anthropic) was used to review code, suggest fixes (HTTP 200 on idempotent repeat, key
 re-check after locking, retry/503 handling, `SKIP LOCKED` in the claim query), write helper PowerShell scripts and

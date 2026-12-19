@@ -1,6 +1,6 @@
-Campus Wallet, Receipt Backup and Recovery вЂ” Run Manifest (final)
+Campus Wallet, Receipt Backup and Recovery - Run Manifest (final)
 
-Student name / student ID: TODO
+Student name / student ID: Ruslan Mansurov / S23068624
 RUN_ID: CWFB-RUSLAN-RUN01
 Git repository: https://github.com/RusalnMansurov/final
 Final commit hash: TODO (git rev-parse --short final-release)
@@ -12,7 +12,7 @@ YugabyteDB image: yugabytedb/yugabyte:2026.1.3.2-b1 (same on yb1, yb2, yb3)
 MinIO endpoint (local run): http://localhost:9000
 S3 bucket name: TODO (mask the middle, e.g. cwfb-***-run01)
 
-Test start/end time with timezone: 2026-12-19, ~16:30 вЂ“ 23:05 (+05:00, Asia/Almaty)
+Test start/end time with timezone: 2026-12-19, ~16:30 - 23:05 (+05:00, Asia/Almaty)
 
 Integration test result: 9 passed (evidence/pytest_final.txt)
 SQL reconciliation: unbalanced transfers query returned 0 rows (evidence/reconcile_sql.txt)
