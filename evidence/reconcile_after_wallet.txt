@@ -1,0 +1,10 @@
+﻿{
+    "run_id":  "CWFB-RUSLAN-RUN01",
+    "accounts":  17,
+    "total_balance":  "3520.00",
+    "transfers":  12,
+    "unbalanced_transfers":  [
+
+                             ],
+    "ok":  true
+}
