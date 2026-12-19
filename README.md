@@ -1,114 +1,31 @@
+# Campus Wallet, Receipt Backup and Recovery
 
-# Campus Wallet — File Backup and Recovery
+CSS4004 Distributed and Cloud Computing - endterm (file backup/restore) + final (wallet, receipts, 3-node YugabyteDB, 2 workers, Compose).
 
-## 1. Project Description
+## Architecture
+FastAPI -> YugabyteDB (YSQL): accounts, transfers, ledger, file catalogue, backup jobs.
+Files and receipts -> MinIO (`originals/`, `backups/`, `restored/`). Two workers generate receipts, claim jobs with a lease, copy, and verify SHA-256.
 
-This project implements a file backup and recovery system for Campus Wallet.
+* A transfer (balance check, 2 updates, transfer row, 2 ledger entries, pending receipt row) is **one DB transaction**; rows are locked in `account_id` order.
+* `UNIQUE(run_id, idempotency_key)` + re-check after locking = idempotent; replay returns **200** with the same `transfer_id`; same key with a different body -> **422**.
+* Write conflicts / node loss are retried (safe thanks to the idempotency key); if the DB cannot answer, the API returns **503**, never fake success.
+* Receipt JSON + S3 key are deterministic -> worker crash/retry creates no second transaction. DB and S3 are **not** atomic with each other.
+* Lease: `claim_job` takes PENDING or expired RUNNING jobs; completion requires `worker_id` match.
+* Raft: one leader **per tablet**, not per database. 3 containers on 1 host = no host-level HA.
 
-The system allows users to upload files, store file metadata, create backup copies, verify file integrity using SHA-256 checksums, and restore files after simulated data loss.
-
-This implementation covers the Endterm Part A requirements: File Backup and Recovery.
-
-## 2. Architecture
-
-The project uses the following components:
-
-- **FastAPI** — provides the REST API for uploading, listing, downloading, and restoring files.
-- **YugabyteDB** — stores file metadata and backup job statuses.
-- **MinIO** — stores original files, backup copies, and restored files.
-- **Backup Worker** — processes backup jobs and verifies file integrity.
-- **Docker Compose** — runs all required services.
-
-## 3. Backup Workflow
-
-1. A user uploads a file through the API.
-2. The original file is stored in MinIO.
-3. File metadata and a backup job are saved in YugabyteDB.
-4. The Backup Worker claims the pending job.
-5. The worker copies the original file into the backup storage.
-6. SHA-256 checksums are compared.
-7. The job receives the `VERIFIED` status.
-8. The file receives the `BACKED_UP` status.
-
-## 4. Recovery Workflow
-
-1. The original file is deleted to simulate data loss.
-2. The system verifies that the original object is missing.
-3. The API restores the file from its verified backup.
-4. The restored file is downloaded.
-5. Its SHA-256 checksum and content are compared with the original.
-
-## 5. Project Structure
-
-```text
-campus-wallet-backup/
-├── app/
-│   ├── __init__.py
-│   ├── config.py
-│   ├── db.py
-│   ├── main.py
-│   ├── schema.sql
-│   ├── storage.py
-│   └── worker.py
-├── scripts/
-│   └── simulate_loss.py
-├── tests/
-│   └── test_integration.py
-├── evidence/
-├── report/
-│   └── slides/
-├── Dockerfile
-├── docker-compose.yml
-├── requirements.txt
-├── .env.example
-├── .gitignore
-└── README.md
+## Quick start (see RUNBOOK.md for the full B1-B9 sequence)
+```powershell
+copy .env.example .env      # edit RUN_ID, ADMIN_TOKEN, S3_BUCKET, MinIO creds
+docker compose --profile cluster up -d --build
+curl.exe http://localhost:8000/health
+docker compose exec api pytest -q tests/test_integration.py
 ```
+The API creates the bucket automatically if it does not exist.
 
-## 6. Configuration
+## Routes
+`GET /health` `POST/GET /accounts` `POST /transfers` `GET /transfers/{id}` `GET /ledger/{id}` `GET /reconcile`
+`POST/GET /files` `GET /files/{id}` `GET /files/{id}/download/{original|backup|restored}` `POST /files/{id}/restore`
 
-Create a local `.env` file based on `.env.example`.
-
-Set a unique `RUN_ID`, a strong `ADMIN_TOKEN`, MinIO credentials, and a unique bucket name.
-
-Do not commit `.env` or expose credentials.
-
-## 7. Run the Project
-
-Start the required services:
-
-```bash
-docker compose up -d --build
-```
-
-Check service status:
-
-```bash
-docker compose ps
-```
-
-Check API health:
-
-```bash
-curl http://localhost:8000/health
-```
-
-Open API documentation:
-
-http://localhost:8000/docs
-
-## 8. Integration Test
-
-Run the Endterm integration test:
-
-```bash
-docker compose exec api pytest -q tests/test_integration.py::test_upload_backup_loss_and_restore
-```
-
-The test verifies upload, backup creation, simulated original loss, restoration, and file integrity.
-
-## 9. Endterm Scope
-
-This implementation focuses only on Part A: File Backup and Recovery.
-
-Wallet transfers, multi-node cluster experiments, and additional workers are outside the current Endterm scope.
+## Security
+Never commit `.env`. Do not expose ports 5433, 7000, 9000, 9001, 15433 beyond your machine. Docker volumes are not backups.
+AI assistance (Claude) was used for code review and documentation drafting; all results come from my own runs.
