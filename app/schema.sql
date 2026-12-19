@@ -1,4 +1,3 @@
-
 CREATE TABLE IF NOT EXISTS files (
     file_id UUID PRIMARY KEY,
     run_id TEXT NOT NULL,
@@ -15,7 +14,6 @@ CREATE TABLE IF NOT EXISTS files (
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-
 CREATE UNIQUE INDEX IF NOT EXISTS files_receipt_transfer_idx
     ON files(transfer_id) WHERE transfer_id IS NOT NULL;
 
@@ -60,6 +58,5 @@ CREATE TABLE IF NOT EXISTS ledger_entries (
     amount NUMERIC(14,2) NOT NULL CHECK (amount > 0),
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-
 CREATE INDEX IF NOT EXISTS ledger_transfer_idx ON ledger_entries(transfer_id);
 CREATE INDEX IF NOT EXISTS ledger_account_idx ON ledger_entries(account_id);

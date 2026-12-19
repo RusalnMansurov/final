@@ -1,7 +1,5 @@
-
 import os
 from dataclasses import dataclass
-
 
 @dataclass(frozen=True)
 class Settings:
@@ -16,6 +14,5 @@ class Settings:
     worker_id: str = os.getenv("WORKER_ID", "worker-1")
     lease_seconds: int = int(os.getenv("LEASE_SECONDS", "15"))
     worker_delay_seconds: int = int(os.getenv("WORKER_DELAY_SECONDS", "0"))
-
 
 settings = Settings()
