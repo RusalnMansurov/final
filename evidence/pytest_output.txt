@@ -1,4 +1,4 @@
-﻿.........                                                                [100%]
+.........                                                                [100%]
 =============================== warnings summary ===============================
 tests/test_integration.py::test_upload_backup_loss_and_restore
 tests/test_integration.py::test_upload_backup_loss_and_restore

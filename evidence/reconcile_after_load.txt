@@ -1,4 +1,4 @@
-﻿{
+{
     "run_id":  "CWFB-RUSLAN-RUN01",
     "accounts":  41,
     "total_balance":  "48000.00",

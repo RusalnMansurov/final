@@ -1,3 +1,3 @@
-﻿backup-worker-2-1  | 2026-12-19 16:57:09,264 INFO starting worker=worker-2 run=CWFB-RUSLAN-RUN01
+backup-worker-2-1  | 2026-12-19 16:57:09,264 INFO starting worker=worker-2 run=CWFB-RUSLAN-RUN01
 backup-worker-2-1  | 2026-12-19 16:57:41,348 WARNING completion ignored because another worker owns job=92b7bfd3-2a96-4ff0-85ac-a4a59ac41984
 backup-worker-2-1  | 2026-12-19 16:57:53,752 WARNING completion ignored because another worker owns job=92b7bfd3-2a96-4ff0-85ac-a4a59ac41984

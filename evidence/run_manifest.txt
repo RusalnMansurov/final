@@ -1,18 +1,54 @@
-Student name / student ID:            Rusalan Mansurov / <ID>
-RUN_ID:                               <your RUN_ID>
-Git repository:                       https://github.com/RusalnMansurov/final
-Final commit hash:                    <git rev-parse HEAD>
-Endterm tag:                          endterm-pre-defense
-Host machine (OS, CPU, RAM):          <fill>
-Docker / Docker Compose version:      <docker --version ; docker compose version>
-MinIO endpoint:                       http://localhost:9000
-S3 bucket name:                       <masked>
-Test start/end time with timezone:    <fill>
-Integration test result:              <paste pytest summary>
-Worker-recovery test result:          <fill>
-DB-node failure test result:          <fill>
-Load-test result summary:             <from evidence/load_results.txt>
-Known limitations:                    single Docker host; MinIO/DB not atomic; ...
-Docker Compose project name:          <docker compose ls>
-Deployment smoke-test results:        <fill>
-Redeploy result (data survived):      <fill>
+Campus Wallet, Receipt Backup and Recovery вЂ” Run Manifest (final)
+
+Student name / student ID: TODO
+RUN_ID: CWFB-RUSLAN-RUN01
+Git repository: https://github.com/RusalnMansurov/final
+Final commit hash: TODO (git rev-parse --short final-release)
+Endterm tag: endterm-pre-defense (2e6b995)
+
+Host machine (OS, CPU, RAM): Windows 11 Home; Intel Core i5-12450H, 8 cores / 12 threads; 7.7 GB RAM
+Docker / Docker Compose version: Docker 29.2.1 (Docker Desktop, WSL2), Docker VM limits 4 CPUs / 4.8 GiB; Compose: TODO (docker compose version)
+YugabyteDB image: yugabytedb/yugabyte:2026.1.3.2-b1 (same on yb1, yb2, yb3)
+MinIO endpoint (local run): http://localhost:9000
+S3 bucket name: TODO (mask the middle, e.g. cwfb-***-run01)
+
+Test start/end time with timezone: 2026-12-19, ~16:30 вЂ“ 23:05 (+05:00, Asia/Almaty)
+
+Integration test result: 9 passed (evidence/pytest_final.txt)
+SQL reconciliation: unbalanced transfers query returned 0 rows (evidence/reconcile_sql.txt)
+
+Worker-recovery test result: LEASE_SECONDS=15, WORKER_DELAY_SECONDS=10. worker-1 claimed the job
+  (attempt 1) and was killed at 22:07:17; lease expired at 22:07:31; worker-2 claimed (attempt 2)
+  and finished VERIFIED at 22:07:41; file BACKED_UP (evidence/lease_recovery.txt).
+
+DB-node failure test result:
+  One node down (5 clients, 150 s, 1.00 transfers), 0 client errors in all runs:
+    control (no failure): 1595 req, 10.61 req/s, median 439 ms, p95 654 ms
+    yb2 stopped:          823 req,  5.48 req/s, median 415 ms, p95 7703 ms
+    yb3 stopped:          801 req,  5.33 req/s, median 414 ms, p95 7710 ms
+    With yb3 stopped, leaders of transfers and ledger_entries moved from yb3 to yb1 within 15 s.
+    Node reported DEAD after ~80 s. Transfer count grew exactly by successful requests; total balance unchanged.
+  Two nodes down (yb2+yb3): 3/3 writes returned HTTP 503 after ~50-53 s; /health 503; 0 transfers written.
+  Recovery: all 3 tablet servers ALIVE within 6 s of restart; recovery transfer 201; reconcile ok.
+  (evidence/raft_failure_log_run2_yb2.txt, raft_failure_log_run3_yb3.txt, load_baseline_150s.txt, raft_two_nodes_log.txt)
+
+Load-test result summary (50 requests per level, 1.00 transfers, WORKER_DELAY_SECONDS=0, commit c1413a8):
+  1 client:   4.43 req/s, median 216 ms, p95 263 ms, 0 errors
+  5 clients: 11.04 req/s, median 440 ms, p95 498 ms, 0 errors
+  10 clients: 10.50 req/s, median 756 ms, p95 1594 ms, 0 errors
+  (evidence/load_results.txt)
+
+Known limitations: single Docker host (host is a single point of failure); 4 CPUs / 4.8 GiB for 7 containers;
+  DB and S3 writes are not atomic (RECEIPT_PENDING + retries); lost quorum answers 503 only after ~50 s;
+  GET /accounts returns 500 instead of 503 when DB is down; internal retries not counted;
+  no TLS/authentication inside the cluster; single MinIO instance.
+
+Local deployment record (B8):
+Docker Compose project name: TODO (folder name of the clean clone, e.g. final-check)
+Deployment smoke-test results (health, transfer, restore): TODO
+Redeploy result (data survived the restart): TODO (accounts before / after)
+
+Endterm record (Part A):
+  File test.txt, file_id 0052d94a-6321-4579-bdb6-99d3e734993a
+  SHA-256 44265686c2e5620550bc535cc6801736a85b92c1be566aea87a1ddb276e47ef6 (original = restored)
+  Backup VERIFIED by worker-1, attempts 1; original deleted -> HTTP 404 -> RESTORED; verification PASSED
